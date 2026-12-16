@@ -1,0 +1,6 @@
+observatorio:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: observatorio.duckdb

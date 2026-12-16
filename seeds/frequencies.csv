@@ -1,0 +1,9 @@
+frequency,max_days
+Diaria,2
+Semanal,9
+Quincenal,17
+Mensual,35
+Trimestral,100
+Cuatrimestral,130
+Semestral,190
+Anual,380

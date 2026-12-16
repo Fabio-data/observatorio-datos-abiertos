@@ -1,0 +1,6 @@
+name: observatorio
+profile: observatorio
+
+models:
+  observatorio:
+    +materialized: table
