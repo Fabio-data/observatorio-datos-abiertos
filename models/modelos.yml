@@ -1,0 +1,50 @@
+models:
+  - name: stg_fotos
+    description: Una fila por conjunto y por día de foto. El esquema es la lista ordenada de pares columna:tipo.
+  - name: estado_conjuntos
+    description: Una fila por conjunto en la foto más reciente, con su estado frente a la frecuencia que declara.
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+      - name: actualizado_el
+        data_tests: [not_null]
+      - name: estado
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [al_dia, atrasado, sin_frecuencia]
+  - name: cambios_columnas
+    description: Una fila por conjunto y por día en que cambiaron sus columnas o los tipos de sus columnas.
+
+unit_tests:
+  - name: el_estado_sigue_la_frecuencia_declarada
+    model: estado_conjuntos
+    given:
+      - input: ref('stg_fotos')
+        rows:
+          - {fecha_foto: 2026-12-15, id: a_tiempo, frecuencia: Diaria, actualizado_el: 2026-12-13}
+          - {fecha_foto: 2026-12-15, id: tarde, frecuencia: Diaria, actualizado_el: 2026-12-12}
+          - {fecha_foto: 2026-12-15, id: sin_regla, frecuencia: null, actualizado_el: 2026-12-15}
+          - {fecha_foto: 2026-12-14, id: foto_vieja, frecuencia: Diaria, actualizado_el: 2026-12-14}
+      - input: ref('frecuencias')
+        rows:
+          - {frecuencia: Diaria, dias_maximos: 2}
+    expect:
+      rows:
+        - {id: a_tiempo, dias_sin_cambios: 2, estado: al_dia}
+        - {id: tarde, dias_sin_cambios: 3, estado: atrasado}
+        - {id: sin_regla, dias_sin_cambios: 0, estado: sin_frecuencia}
+
+  - name: detecta_columnas_agregadas_y_quitadas
+    model: cambios_columnas
+    given:
+      - input: ref('stg_fotos')
+        format: sql
+        rows: |
+          select date '2026-12-14' as fecha_foto, 'a' as id, 'A' as nombre, ['x:text', 'y:number'] as esquema
+          union all select date '2026-12-15', 'a', 'A', ['x:text', 'y:text', 'z:date']
+          union all select date '2026-12-15', 'b', 'B', ['x:text']
+    expect:
+      format: sql
+      rows: |
+        select date '2026-12-15' as fecha_foto, 'a' as id, 'A' as nombre, ['y:text', 'z:date'] as agregadas, ['y:number'] as quitadas

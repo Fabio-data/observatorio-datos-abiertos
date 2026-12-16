@@ -1,77 +1,82 @@
-# Is Colombia's open data actually updated?
+# ¿Se actualizan los datos abiertos de Colombia?
 
-A daily audit of every dataset on [datos.gov.co](https://www.datos.gov.co): does it update as often as it says it does, and did its columns change? Built for data journalists, researchers and anyone whose pipeline depends on Colombian open data.
+Cada mañana reviso los 8.493 conjuntos de [datos.gov.co](https://www.datos.gov.co) y comparo la última vez que cambiaron con la frecuencia que promete su ficha. También anoto cuándo a un conjunto le agregan o le quitan columnas, porque eso es lo que rompe los procesos de quienes lo usan.
 
-**[See the live report](https://fabio-data.github.io/observatorio-datos-abiertos/)** (in Spanish) · [Download the status of every dataset (CSV)](https://fabio-data.github.io/observatorio-datos-abiertos/estado.csv)
+Lo hice pensando en periodistas de datos, investigadores y cualquier equipo que dependa de datos abiertos y necesite saber si lo que descarga está al día.
 
-![daily](https://github.com/Fabio-data/observatorio-datos-abiertos/actions/workflows/daily.yml/badge.svg)
-![ci](https://github.com/Fabio-data/observatorio-datos-abiertos/actions/workflows/ci.yml/badge.svg)
+**[Ver el informe](https://fabio-data.github.io/observatorio-datos-abiertos/)** · [Descargar el estado de cada conjunto (CSV)](https://fabio-data.github.io/observatorio-datos-abiertos/estado.csv)
 
-## What the first snapshot found (2026-12-15)
+![diario](https://github.com/Fabio-data/observatorio-datos-abiertos/actions/workflows/diario.yml/badge.svg)
+![pruebas](https://github.com/Fabio-data/observatorio-datos-abiertos/actions/workflows/pruebas.yml/badge.svg)
 
-- **80.2% of the 8,493 datasets are overdue** against the update frequency they declare.
-- The median dataset declared as *annual* has gone 855 days without changes.
-- *Casos positivos de COVID-19 en Colombia*, still declared as *daily*, has gone 1,062 days without changes. It is the most viewed overdue dataset on the portal.
+## Lo que encontré en la primera foto
 
-Overdue does not always mean broken: many datasets were discontinued and nobody updated their metadata. That is still a problem for whoever relies on it.
+El 15 de diciembre de 2026, **el 80,2 % de los conjuntos llevaba más tiempo sin actualizarse del que promete su ficha**. Entre los que dicen actualizarse cada año, el caso típico llevaba 855 días quieto.
 
-## How it works
+El ejemplo que más me llamó la atención es *Casos positivos de COVID-19 en Colombia*. Sigue marcado como diario, lleva 1.062 días sin cambios y aun así es el conjunto atrasado que más se consulta en todo el portal.
+
+Atrasado no siempre quiere decir roto. Muchos conjuntos se dejaron de publicar y nadie cambió la ficha. El problema es que quien llega a buscarlos no tiene cómo saberlo.
+
+## Cómo funciona
 
 ```mermaid
 flowchart LR
-    A[Socrata catalog API] -->|ingest.py, daily| B[(data/snapshots/<br>one Parquet file per day)]
+    A[API del catálogo de Socrata] -->|ingesta.py, cada mañana| B[(datos/fotos/<br>un Parquet por día)]
     B --> C[dbt + DuckDB]
-    C --> D[dataset_status]
-    C --> E[schema_changes]
-    D --> F[site.py]
+    C --> D[estado_conjuntos]
+    C --> E[cambios_columnas]
+    D --> F[pagina.py]
     E --> F
     F --> G[GitHub Pages]
 ```
 
-| Model | Grain |
+| Modelo | Una fila por |
 |---|---|
-| `stg_snapshots` | one row per dataset per snapshot date |
-| `dataset_status` | one row per dataset in the latest snapshot, with `days_since_update` and `status` |
-| `schema_changes` | one row per dataset and date where its columns or column types changed |
+| `stg_fotos` | conjunto y día de foto |
+| `estado_conjuntos` | conjunto en la foto más reciente, con los días que lleva sin cambios y su estado |
+| `cambios_columnas` | conjunto y día en que cambiaron sus columnas o los tipos de sus columnas |
 
-A dataset is overdue when it has gone longer without changes than its declared frequency plus a grace period. The rule lives in [`seeds/frequencies.csv`](seeds/frequencies.csv): 2 days for *Diaria*, 35 for *Mensual*, 380 for *Anual*.
+La regla para decidir si un conjunto está atrasado vive en [`seeds/frecuencias.csv`](seeds/frecuencias.csv): la frecuencia declarada más un margen, por ejemplo 2 días para «Diaria» y 380 para «Anual». Si el margen no te convence, ese es el archivo que hay que cambiar.
 
-## How it runs
+## Cómo corre
 
-- A GitHub Actions workflow runs every day at 06:17 (America/Bogota).
-- `ingest.py` reads the whole catalog in one call to the [Socrata catalog API](https://api.us.socrata.com/api/catalog/v1?domains=www.datos.gov.co&only=dataset&limit=1) and writes `data/snapshots/<date>.parquet`. Running it twice on the same day overwrites that day's file, so reruns are safe.
-- If the API returns fewer datasets than it reports, the run fails instead of saving a partial snapshot.
-- The snapshot is committed before dbt runs, so a failing test never costs a day of history: snapshots cannot be backfilled.
-- dbt rebuilds every model from the raw snapshots on each run. No incremental state to corrupt.
+GitHub Actions lo ejecuta todos los días a las 6:17 a. m., hora de Colombia.
 
-## Data quality
+- `ingesta.py` trae el catálogo completo en una sola llamada a la [API de Socrata](https://api.us.socrata.com/api/catalog/v1?domains=www.datos.gov.co&only=dataset&limit=1) y lo guarda en `datos/fotos/<fecha>.parquet`. Si corre dos veces el mismo día, la segunda foto reemplaza a la primera, así que repetir no daña nada.
+- Si la API entrega menos conjuntos de los que dice tener, la corrida falla en vez de guardar una foto a medias.
+- La foto se sube al repositorio antes de correr dbt. Si una prueba falla, el día no se pierde, y eso importa porque una foto del catálogo no se puede tomar después.
+- dbt reconstruye todos los modelos desde las fotos en cada corrida, así que no hay estado intermedio que se pueda dañar.
 
-`dbt build` runs on every push and every day:
+## Pruebas
 
-- Unit tests for the overdue rule (including the boundary day) and for the column diff.
-- `unique` and `not_null` on the dataset id, `accepted_values` on the status.
+`dbt build` corre en cada push y todos los días:
 
-## Decisions
+- Pruebas unitarias de la regla de atraso, incluido el día límite, y de la comparación de columnas.
+- `unique` y `not_null` sobre el id del conjunto, y `accepted_values` sobre el estado.
 
-- **Snapshots live in git.** About 0.7 MB a day (zstd level 19), around 260 MB a year. Simple, free and versioned. Move them to object storage when the repo nears 1 GB.
-- **One API call, not pagination.** The catalog has about 8,500 datasets and one call returns up to 10,000. The completeness check fails loudly when the portal outgrows it.
-- **DuckDB reads the API directly.** No HTTP client and no pandas: `read_json` over HTTPS, then `COPY` to Parquet.
+## Decisiones
 
-## What broke
+- **Las fotos se guardan en git.** Cada una pesa unos 0,7 MB, unos 260 MB al año. Es simple, no cuesta nada y queda todo versionado. Cuando el repositorio se acerque a 1 GB, las paso a un almacenamiento de objetos.
+- **Una sola llamada a la API, sin paginar.** El portal tiene unos 8.500 conjuntos y una llamada trae hasta 10.000. Si el portal crece más que eso, la verificación de la ingesta lo detecta y la corrida falla.
+- **DuckDB lee la API directamente.** No hace falta un cliente HTTP ni pandas: `read_json` sobre HTTPS y luego `COPY` a Parquet.
 
-Incidents get logged here: date, symptom, cause, fix, backfill.
+## Lo que se ha roto
 
-## Cost: US$0
+Aquí anoto cada incidente: qué pasó, por qué, cómo lo arreglé y si se perdieron datos.
 
-GitHub Actions and GitHub Pages are free for public repositories.
+- **15 de diciembre de 2026.** Las dos primeras corridas fallaron en el primer paso porque `astral-sh/setup-uv` no publica la etiqueta `v10`. Fijé la acción por commit, como indica su documentación. No se perdieron datos.
 
-## Run it locally
+## Costo: US$0
+
+GitHub Actions y GitHub Pages son gratis en repositorios públicos.
+
+## Correrlo en tu computador
 
 ```sh
 uv sync
-uv run python ingest.py
+uv run python ingesta.py
 uv run dbt build
-uv run python site.py
+uv run python pagina.py
 ```
 
-Stack: Python 3.12, DuckDB 2.0, dbt Core 1.12 with dbt-duckdb, GitHub Actions, GitHub Pages.
+Usa Python 3.12, DuckDB 2.0, dbt Core 1.12 con dbt-duckdb, GitHub Actions y GitHub Pages. Lo hizo [Fabio Marulanda](https://fabio-marulanda.netlify.app).

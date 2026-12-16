@@ -3,6 +3,6 @@ __pycache__/
 target/
 logs/
 dbt_packages/
-site/
+sitio/
 observatorio.duckdb*
 .user.yml

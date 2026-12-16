@@ -1,7 +1,0 @@
-sources:
-  - name: datos_gov_co
-    description: Daily snapshots of the datos.gov.co catalog, one Parquet file per day written by ingest.py.
-    tables:
-      - name: snapshots
-        config:
-          external_location: "read_parquet('data/snapshots/*.parquet')"

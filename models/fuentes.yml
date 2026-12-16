@@ -1,0 +1,7 @@
+sources:
+  - name: datos_gov_co
+    description: Fotos diarias del catálogo de datos.gov.co. Cada día ingesta.py escribe un archivo Parquet.
+    tables:
+      - name: fotos
+        config:
+          external_location: "read_parquet('datos/fotos/*.parquet')"
