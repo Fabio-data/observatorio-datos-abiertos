@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 368" width="960" height="368" role="img" aria-labelledby="arquitectura-title arquitectura-desc">
+  <title id="arquitectura-title">Cómo funciona el observatorio</title>
+  <desc id="arquitectura-desc">Cada mañana ingesta.py descarga el catálogo de datos.gov.co y guarda una foto en Parquet; dbt y DuckDB calculan qué conjuntos están atrasados frente a la frecuencia que prometen y qué columnas cambiaron, y pagina.py publica el informe en GitHub Pages.</desc>
+  <defs>
+    <style>
+      .n { font: 600 12px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #eef1e8; text-anchor: middle; }
+      .s { font: 9px ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace; fill: #a9b3ad; text-anchor: middle; }
+      .t { font: 7px ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .08em; text-anchor: middle; }
+      .l { font: 8px ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .06em; text-anchor: middle; }
+      .z { font: 8px ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .14em; fill: #8e9a93; text-anchor: middle; }
+      .c { font: italic 14px Georgia, 'Times New Roman', serif; fill: #eef1e8; }
+    </style>
+    <marker id="flecha" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9b3ad"/></marker>
+    <marker id="flecha-acento" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f3a640"/></marker>
+    <marker id="flecha-http" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#7fb2e5"/></marker>
+  </defs>
+
+  <rect width="100%" height="100%" fill="#0d1317"/>
+
+  <rect x="480" y="40" width="192" height="304" rx="8" fill="rgba(238,241,232,0.02)" stroke="rgba(238,241,232,0.10)" stroke-width="0.8"/>
+  <rect x="538" y="44" width="76" height="12" rx="2" fill="#0d1317"/>
+  <text class="z" x="576" y="53">DBT + DUCKDB</text>
+
+  <line x1="184" y1="200" x2="264" y2="200" stroke="#7fb2e5" stroke-width="1.2" marker-end="url(#flecha-http)"/>
+  <line x1="408" y1="200" x2="496" y2="200" stroke="#a9b3ad" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <path d="M 408,220 H 444 Q 452,220 452,228 V 288 Q 452,296 460,296 H 496" fill="none" stroke="#a9b3ad" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <line x1="576" y1="136" x2="576" y2="168" stroke="#a9b3ad" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <line x1="656" y1="200" x2="736" y2="200" stroke="#f3a640" stroke-width="1.4" marker-end="url(#flecha-acento)"/>
+  <path d="M 656,296 H 688 Q 696,296 696,288 V 228 Q 696,220 704,220 H 736" fill="none" stroke="#a9b3ad" stroke-width="1.2" marker-end="url(#flecha)"/>
+
+  <rect x="192" y="180" width="64" height="12" rx="2" fill="#0d1317"/>
+  <text class="l" x="224" y="189" fill="#7fb2e5">INGESTA.PY</text>
+
+  <rect x="24" y="168" width="160" height="64" rx="6" fill="#0d1317"/>
+  <rect x="24" y="168" width="160" height="64" rx="6" fill="rgba(238,241,232,0.03)" stroke="rgba(238,241,232,0.30)"/>
+  <rect x="32" y="176" width="28" height="12" rx="2" fill="none" stroke="rgba(238,241,232,0.22)" stroke-width="0.8"/>
+  <text class="t" x="46" y="185" fill="#8e9a93">API</text>
+  <text class="n" x="104" y="204">datos.gov.co</text>
+  <text class="s" x="104" y="220">API de Socrata</text>
+
+  <rect x="264" y="168" width="144" height="64" rx="6" fill="#0d1317"/>
+  <rect x="264" y="168" width="144" height="64" rx="6" fill="rgba(238,241,232,0.05)" stroke="#a9b3ad"/>
+  <rect x="272" y="176" width="28" height="12" rx="2" fill="none" stroke="rgba(169,179,173,0.50)" stroke-width="0.8"/>
+  <text class="t" x="286" y="185" fill="#a9b3ad">GIT</text>
+  <text class="n" x="336" y="204">Una foto por día</text>
+  <text class="s" x="336" y="220">datos/fotos/*.parquet</text>
+
+  <rect x="496" y="72" width="160" height="64" rx="6" fill="#0d1317"/>
+  <rect x="496" y="72" width="160" height="64" rx="6" fill="rgba(169,179,173,0.10)" stroke="#8e9a93"/>
+  <rect x="504" y="80" width="32" height="12" rx="2" fill="none" stroke="rgba(142,154,147,0.50)" stroke-width="0.8"/>
+  <text class="t" x="520" y="89" fill="#8e9a93">SEED</text>
+  <text class="n" x="576" y="108">Plazo máximo</text>
+  <text class="s" x="576" y="124">seeds/frecuencias.csv</text>
+
+  <rect x="496" y="168" width="160" height="64" rx="6" fill="#0d1317"/>
+  <rect x="496" y="168" width="160" height="64" rx="6" fill="rgba(243,166,64,0.10)" stroke="#f3a640"/>
+  <rect x="504" y="176" width="28" height="12" rx="2" fill="none" stroke="rgba(243,166,64,0.50)" stroke-width="0.8"/>
+  <text class="t" x="518" y="185" fill="#f3a640">DBT</text>
+  <text class="n" x="576" y="204">¿Al día o atrasado?</text>
+  <text class="s" x="576" y="220">estado_conjuntos</text>
+
+  <rect x="496" y="264" width="160" height="64" rx="6" fill="#0d1317"/>
+  <rect x="496" y="264" width="160" height="64" rx="6" fill="#16212a" stroke="#eef1e8"/>
+  <rect x="504" y="272" width="28" height="12" rx="2" fill="none" stroke="rgba(238,241,232,0.40)" stroke-width="0.8"/>
+  <text class="t" x="518" y="281" fill="#eef1e8">DBT</text>
+  <text class="n" x="576" y="300">Cambios de columnas</text>
+  <text class="s" x="576" y="316">cambios_columnas</text>
+
+  <rect x="736" y="168" width="200" height="64" rx="6" fill="#0d1317"/>
+  <rect x="736" y="168" width="200" height="64" rx="6" fill="rgba(238,241,232,0.03)" stroke="rgba(238,241,232,0.30)"/>
+  <rect x="744" y="176" width="28" height="12" rx="2" fill="none" stroke="rgba(238,241,232,0.22)" stroke-width="0.8"/>
+  <text class="t" x="758" y="185" fill="#8e9a93">WEB</text>
+  <text class="n" x="836" y="204">Informe público</text>
+  <text class="s" x="836" y="220">pagina.py · GitHub Pages</text>
+
+  <text class="c" x="24" y="128">todo el catálogo en una sola llamada</text>
+  <path d="M 104,136 V 166" fill="none" stroke="rgba(238,241,232,0.40)" stroke-dasharray="4,3"/>
+  <circle cx="104" cy="168" r="2" fill="#eef1e8"/>
+
+  <text class="c" x="436" y="284" text-anchor="end">la foto se guarda antes de correr dbt:</text>
+  <text class="c" x="436" y="302" text-anchor="end">si algo falla, no se pierde</text>
+  <path d="M 336,234 V 266" fill="none" stroke="rgba(238,241,232,0.40)" stroke-dasharray="4,3"/>
+  <circle cx="336" cy="232" r="2" fill="#eef1e8"/>
+</svg>

@@ -19,16 +19,7 @@ Atrasado no siempre quiere decir roto. Muchos conjuntos se dejaron de publicar y
 
 ## Cómo funciona
 
-```mermaid
-flowchart LR
-    A[API del catálogo de Socrata] -->|ingesta.py, cada mañana| B[(datos/fotos/<br>un Parquet por día)]
-    B --> C[dbt + DuckDB]
-    C --> D[estado_conjuntos]
-    C --> E[cambios_columnas]
-    D --> F[pagina.py]
-    E --> F
-    F --> G[GitHub Pages]
-```
+![Cada mañana ingesta.py descarga el catálogo de datos.gov.co y guarda una foto en Parquet; dbt y DuckDB calculan qué conjuntos están atrasados y qué columnas cambiaron, y pagina.py publica el informe en GitHub Pages.](docs/arquitectura.svg)
 
 | Modelo | Una fila por |
 |---|---|
