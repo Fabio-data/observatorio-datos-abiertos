@@ -1,6 +1,6 @@
 # ¿Se actualizan los datos abiertos de Colombia?
 
-Cada mañana reviso los 8.493 conjuntos de [datos.gov.co](https://www.datos.gov.co) y comparo la última vez que cambiaron con la frecuencia que promete su ficha. También anoto cuándo a un conjunto le agregan o le quitan columnas, porque eso es lo que rompe los procesos de quienes lo usan.
+Cada día reviso los cerca de 8.500 conjuntos de [datos.gov.co](https://www.datos.gov.co) y comparo la última vez que cambiaron con la frecuencia que promete su ficha. También anoto cuándo a un conjunto le agregan o le quitan columnas, porque eso es lo que rompe los procesos de quienes lo usan.
 
 Lo hice pensando en periodistas de datos, investigadores y cualquier equipo que dependa de datos abiertos y necesite saber si lo que descarga está al día.
 
@@ -19,7 +19,7 @@ Atrasado no siempre quiere decir roto. Muchos conjuntos se dejaron de publicar y
 
 ## Cómo funciona
 
-![Cada mañana ingesta.py descarga el catálogo de datos.gov.co y guarda una foto en Parquet; dbt y DuckDB calculan qué conjuntos están atrasados y qué columnas cambiaron, y pagina.py publica el informe en GitHub Pages.](docs/arquitectura.svg)
+![Cada día ingesta.py descarga el catálogo de datos.gov.co y guarda una foto en Parquet; dbt y DuckDB calculan qué conjuntos están atrasados y qué columnas cambiaron, y pagina.py publica el informe en GitHub Pages.](docs/arquitectura.svg)
 
 | Modelo | Una fila por |
 |---|---|
@@ -31,7 +31,7 @@ La regla para decidir si un conjunto está atrasado vive en [`seeds/frecuencias.
 
 ## Cómo corre
 
-GitHub Actions lo ejecuta todos los días a las 6:17 a. m., hora de Colombia.
+GitHub Actions lo programa para las 6:17 a. m., hora de Colombia, pero GitHub puede retrasar varias horas las tareas programadas cuando tiene mucha carga. Por eso el informe muestra la hora real de cada foto.
 
 - `ingesta.py` trae el catálogo completo en una sola llamada a la [API de Socrata](https://api.us.socrata.com/api/catalog/v1?domains=www.datos.gov.co&only=dataset&limit=1) y lo guarda en `datos/fotos/<fecha>.parquet`. Si corre dos veces el mismo día, la segunda foto reemplaza a la primera, así que repetir no daña nada.
 - Si la API entrega menos conjuntos de los que dice tener, la corrida falla en vez de guardar una foto a medias.
@@ -71,3 +71,7 @@ uv run python pagina.py
 ```
 
 Usa Python 3.12, DuckDB 2.0, dbt Core 1.12 con dbt-duckdb, GitHub Actions y GitHub Pages. Lo hizo [Fabio Marulanda](https://fabio-marulanda.netlify.app).
+
+## Licencia
+
+El código está bajo licencia [MIT](LICENSE). Los datos son del catálogo público de datos.gov.co.

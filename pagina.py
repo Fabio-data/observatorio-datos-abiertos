@@ -1,5 +1,6 @@
 import json
 import shutil
+from datetime import datetime, timedelta, timezone
 from html import escape
 from math import log1p
 from pathlib import Path
@@ -100,6 +101,10 @@ def tabla(titulo, columnas, filas):
     "select max(fecha_foto), count(distinct fecha_foto), min(fecha_foto) from stg_fotos"
 ).fetchall()
 fecha = f"{dia.day} de {MESES[dia.month - 1]} de {dia.year}"
+# El informe se genera justo después de la foto. Colombia está en UTC-5 todo el año.
+ahora = datetime.now(timezone(timedelta(hours=-5)))
+hora = f"{ahora.hour % 12 or 12}:{ahora.minute:02d} {'a.' if ahora.hour < 12 else 'p.'}&nbsp;m."
+tomada = f", tomada a las {hora}" if ahora.date() == dia else ""
 niveles = dict(con.sql("select nivel, count(*) from base group by nivel").fetchall())
 n0, n1, n2, n3 = (niveles.get(i, 0) for i in range(4))
 total = n0 + n1 + n2 + n3
@@ -212,7 +217,7 @@ else:
 
 descripcion = (
     f"{porcentaje} de los {num(total)} conjuntos de datos.gov.co lleva más tiempo sin actualizarse "
-    "del que promete su propia ficha. Un informe que se renueva cada mañana."
+    "del que promete su propia ficha. Un informe que se renueva cada día."
 )
 css = (ESTATICOS / "estilo.css").read_text(encoding="utf-8")
 js = (ESTATICOS / "app.js").read_text(encoding="utf-8")
@@ -287,7 +292,7 @@ con.sql(
 <li><i class="m n1"></i><span>Al día</span><b>{num(n1)}</b></li>
 <li><i class="m n0"></i><span>Sin frecuencia en la ficha</span><b>{num(n0)}</b></li>
 </ul>
-<p class="pulso"><span class="punto" aria-hidden="true"></span><span>Foto del {fecha} · se renueva cada mañana a las 6:17 a.&nbsp;m.</span></p>
+<p class="pulso"><span class="punto" aria-hidden="true"></span><span>Foto del {fecha}{tomada} · se renueva una vez al día</span></p>
 </div>
 <div class="tanque">
 <div class="campo">
@@ -359,7 +364,7 @@ con.sql(
 <div class="cabeza"><h2 id="t-metodo">Cómo lo mido</h2></div>
 <div class="metodo">
 <div>
-<p>Cada mañana descargo el catálogo completo de datos.gov.co en una sola llamada a su API y guardo la foto en el repositorio. De cada conjunto miro dos datos de su ficha: la frecuencia con la que dice actualizarse y la fecha de su último cambio.</p>
+<p>Cada día descargo el catálogo completo de datos.gov.co en una sola llamada a su API y guardo la foto en el repositorio. De cada conjunto miro dos datos de su ficha: la frecuencia con la que dice actualizarse y la fecha de su último cambio.</p>
 <p>Un conjunto está atrasado cuando lleva más días sin cambios de los que permite su frecuencia, con algo de margen (está en la tabla). Si lleva más del triple, lo marco aparte: ahí ya no se trata de un retraso, sino de un conjunto que nadie está actualizando.</p>
 <p>Atrasado no siempre quiere decir roto. Muchos conjuntos se dejaron de publicar y nadie cambió la ficha, pero quien llega a buscarlos no tiene cómo saberlo.</p>
 <p>Los {num(n0)} conjuntos que no declaran frecuencia cuentan en el total, pero no como atrasados.</p>

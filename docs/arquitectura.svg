@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 368" width="960" height="368" role="img" aria-labelledby="arquitectura-title arquitectura-desc">
   <title id="arquitectura-title">Cómo funciona el observatorio</title>
-  <desc id="arquitectura-desc">Cada mañana ingesta.py descarga el catálogo de datos.gov.co y guarda una foto en Parquet; dbt y DuckDB calculan qué conjuntos están atrasados frente a la frecuencia que prometen y qué columnas cambiaron, y pagina.py publica el informe en GitHub Pages.</desc>
+  <desc id="arquitectura-desc">Cada día ingesta.py descarga el catálogo de datos.gov.co y guarda una foto en Parquet; dbt y DuckDB calculan qué conjuntos están atrasados frente a la frecuencia que prometen y qué columnas cambiaron, y pagina.py publica el informe en GitHub Pages.</desc>
   <defs>
     <style>
       .n { font: 600 12px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #eef1e8; text-anchor: middle; }
