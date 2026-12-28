@@ -48,7 +48,6 @@ FAVICON = (
 )
 
 con = duckdb.connect("observatorio.duckdb", read_only=True)
-# nivel: 0 sin plazo, 1 al día, 2 atrasado, 3 más del triple de su plazo
 con.execute("""
     create temp view base as
     select *, case estado when 'sin_frecuencia' then 0 when 'al_dia' then 1
@@ -68,6 +67,10 @@ def pct(parte, total):
 def veces(dias, plazo):
     x = dias / plazo
     return f"{num(x)}×" if x >= 10 else f"{x:.1f}×".replace(".", ",")
+
+
+def larga(d):
+    return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
 
 
 def dias(n):
@@ -100,8 +103,7 @@ def tabla(titulo, columnas, filas):
 [(dia, fotos, primera)] = con.sql(
     "select max(fecha_foto), count(distinct fecha_foto), min(fecha_foto) from stg_fotos"
 ).fetchall()
-fecha = f"{dia.day} de {MESES[dia.month - 1]} de {dia.year}"
-# El informe se genera justo después de la foto. Colombia está en UTC-5 todo el año.
+fecha = larga(dia)
 ahora = datetime.now(timezone(timedelta(hours=-5)))
 hora = f"{ahora.hour % 12 or 12}:{ahora.minute:02d} {'a.' if ahora.hour < 12 else 'p.'}&nbsp;m."
 tomada = f", tomada a las {hora}" if ahora.date() == dia else ""
@@ -116,7 +118,6 @@ frecuencias = con.sql("""
 """).fetchall()
 fila_de = {f: i for i, (f, *_) in enumerate(frecuencias)}
 
-# El orden llena el tanque desde abajo: primero los más atrasados respecto a su plazo.
 entidades = {}
 conjuntos = [
     [
@@ -198,7 +199,7 @@ if fotos < 2:
 elif not cambios:
     bloque_cambios = (
         '<div class="vacio"><p><strong>Ningún conjunto cambió sus columnas en los últimos 30 días.</strong></p>'
-        f"<p>Comparo cada foto con la anterior desde el {primera.day} de {MESES[primera.month - 1]} de {primera.year}.</p></div>"
+        f"<p>Comparo cada foto con la anterior desde el {larga(primera)}.</p></div>"
     )
 else:
     bloque_cambios = tabla(

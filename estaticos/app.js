@@ -4,7 +4,7 @@ const fmt1 = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 1, maximumF
 const COLOR = ["#a3b0b9", "#536470", "#b0742c", "#f3a640"];
 const VACIO = "#172027";
 const NIVEL = ["Sin plazo en la ficha", "Al día", "Atrasado", "Más del triple de su plazo"];
-const MARGEN = 6; // el mismo margen lateral que usa estilo.css para el eje de días
+const MARGEN = 6;
 const quieto = matchMedia("(prefers-reduced-motion: reduce)");
 const tt = $("#tt");
 
@@ -12,25 +12,22 @@ const dias = (d) => (d === 1 ? "1 día" : `${fmt.format(d)} días`);
 const veces = (x) => `${x >= 10 ? fmt.format(Math.round(x)) : fmt1.format(x)} veces`;
 const normal = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+function elemento(tag, clase = "", texto = "") {
+  const el = document.createElement(tag);
+  el.className = clase;
+  el.textContent = texto;
+  return el;
+}
+
 function ficha({ titulo, sub = "", filas = [], nivel = 0, estado = "", pista = "" }) {
   tt.querySelector(".tt-titulo").textContent = titulo;
   tt.querySelector(".tt-sub").textContent = sub;
   tt.querySelector("dl").replaceChildren(
-    ...filas.flatMap(([k, v]) => {
-      const dt = document.createElement("dt");
-      const dd = document.createElement("dd");
-      dt.textContent = k;
-      dd.textContent = v;
-      return [dt, dd];
-    }),
+    ...filas.flatMap(([k, v]) => [elemento("dt", "", k), elemento("dd", "", v)]),
   );
   const est = tt.querySelector(".tt-estado");
   est.replaceChildren();
-  if (estado) {
-    const m = document.createElement("i");
-    m.className = `m n${nivel}`;
-    est.append(m, estado);
-  }
+  if (estado) est.append(elemento("i", `m n${nivel}`), estado);
   tt.querySelector(".tt-pista").textContent = pista;
 }
 
@@ -56,7 +53,6 @@ function lienzo(canvas, w, h) {
   return ctx;
 }
 
-// Las barras por sector vienen del servidor; solo necesitan su ficha.
 for (const li of document.querySelectorAll(".barras li")) {
   const llenar = () => {
     const [n, n3, n2, n1] = li.dataset.n.split(",").map(Number);
@@ -95,7 +91,7 @@ async function iniciar() {
   let marcadoF = -1;
 
   // ---- El tanque: un cuadro por conjunto, los más atrasados abajo ----
-  let G = { cols: 1, rows: 1, paso: 7 };
+  let G;
   let gctx;
   function medirGrid() {
     const w = grid.parentElement.clientWidth;
@@ -133,7 +129,6 @@ async function iniciar() {
     pintarGrid();
   }
 
-  // El tanque vacío ocupa su sitio desde el principio, para que nada salte cuando llegan los datos.
   medirGrid();
   pintarGrid();
   let datos;
@@ -153,7 +148,8 @@ async function iniciar() {
   const A = conjuntos.reduce((s, c) => s + (c[5] >= 2), 0);
   const L = Math.log1p(dmax);
   const entidad = (c) => entidades[c[2]] ?? "Entidad sin nombre en la ficha";
-  const abrir = (k) => window.open(`https://www.datos.gov.co/d/${conjuntos[k][0]}`, "_blank", "noopener");
+  const url = (k) => `https://www.datos.gov.co/d/${conjuntos[k][0]}`;
+  const abrir = (k) => window.open(url(k), "_blank", "noopener");
 
   function fichaConjunto(k, toque) {
     const c = conjuntos[k];
@@ -196,7 +192,7 @@ async function iniciar() {
     return ((h >>> 0) / 4294967295) * 2 - 1;
   });
   const fx = (k) => Math.log1p(conjuntos[k][4]) / L;
-  let F = { w: 1, h: 1, fila: 1 };
+  let F;
   let fctx;
   const px = (k) => MARGEN + fx(k) * (F.w - 2 * MARGEN);
   const py = (k) => (conjuntos[k][3] + 0.5) * F.fila + salto[k] * (F.fila / 2 - 7);
@@ -270,7 +266,6 @@ async function iniciar() {
     pintarFranjas();
   }
 
-  // Ratón: pasar muestra, clic abre. Toque: el primero muestra, el segundo abre.
   function interactuar(canvas, buscarEn, alMarcar) {
     let tocado = -1;
     canvas.addEventListener("pointermove", (e) => {
@@ -305,6 +300,7 @@ async function iniciar() {
 
   // ---- Buscador: resalta en el tanque y en los puntos a la vez ----
   const q = $("#q");
+  const atajos = document.querySelectorAll(".atajos button");
   const resumen = $("#resumen");
   const lista = $("#lista");
   const mas = $("#mas");
@@ -312,21 +308,14 @@ async function iniciar() {
   let aciertos = [];
   let mostrados = 0;
 
-  function elemento(tag, clase, texto) {
-    const el = document.createElement(tag);
-    el.className = clase;
-    el.textContent = texto;
-    return el;
-  }
-
   function fila(k) {
     const c = conjuntos[k];
     const a = document.createElement("a");
-    a.href = `https://www.datos.gov.co/d/${c[0]}`;
+    a.href = url(k);
     a.target = "_blank";
     a.rel = "noopener";
     a.append(
-      elemento("i", `m n${c[5]}`, ""),
+      elemento("i", `m n${c[5]}`),
       elemento("span", "nom", c[1]),
       elemento("span", "dias", dias(c[4])),
       elemento("span", "ent", entidad(c)),
@@ -353,7 +342,7 @@ async function iniciar() {
   function buscar(texto) {
     const limpio = texto.trim();
     const terminos = normal(limpio).split(/\s+/).filter(Boolean);
-    for (const b of document.querySelectorAll(".atajos button")) {
+    for (const b of atajos) {
       b.setAttribute("aria-pressed", String(normal(b.dataset.q) === normal(limpio)));
     }
     lista.replaceChildren();
@@ -400,7 +389,7 @@ async function iniciar() {
       buscar("");
     }
   });
-  for (const b of document.querySelectorAll(".atajos button")) {
+  for (const b of atajos) {
     b.addEventListener("click", () => {
       q.value = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.q;
       buscar(q.value);
@@ -413,9 +402,6 @@ async function iniciar() {
   if (inicial) {
     q.value = inicial;
     buscar(inicial);
-  } else {
-    pintarGrid();
-    pintarFranjas();
   }
 
   let ancho = grid.parentElement.clientWidth;
@@ -431,7 +417,6 @@ async function iniciar() {
     pintarFranjas();
   }).observe(fr);
 
-  // El único movimiento con autor: el tanque se llena de abajo hacia arriba y la cifra lo acompaña.
   function llenar() {
     const cifra = $("#cifra");
     const final = cifra.textContent;

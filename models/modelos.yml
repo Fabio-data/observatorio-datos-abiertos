@@ -8,6 +8,12 @@ models:
         data_tests: [unique, not_null]
       - name: actualizado_el
         data_tests: [not_null]
+      - name: frecuencia
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('frecuencias')
+                field: frecuencia
       - name: estado
         data_tests:
           - accepted_values:

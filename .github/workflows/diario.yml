@@ -24,7 +24,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Descargar el catálogo
-        run: uv run python ingesta.py
+        run: |
+          for espera in 300 300 0; do
+            uv run python ingesta.py && exit
+            sleep $espera
+          done
+          exit 1
       # La foto se guarda antes de correr dbt: si falla una prueba, el día no se pierde.
       - name: Guardar la foto en el repositorio
         run: |

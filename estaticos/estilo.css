@@ -133,12 +133,6 @@ a:hover {
   padding-inline: var(--gutter);
 }
 
-.mono {
-  font-family: var(--mono);
-  font-stretch: 87.5%;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---- Barra superior: la misma marca que el portafolio ---- */
 .top {
   display: flex;
@@ -806,8 +800,7 @@ h2 {
   background: rgba(238, 241, 232, 0.035);
 }
 
-.tabla .n,
-.tabla th.n {
+.tabla .n {
   text-align: right;
   white-space: nowrap;
 }

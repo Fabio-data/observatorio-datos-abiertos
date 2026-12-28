@@ -34,6 +34,7 @@ La regla para decidir si un conjunto está atrasado vive en [`seeds/frecuencias.
 GitHub Actions lo programa para las 6:17 a. m., hora de Colombia, pero GitHub puede retrasar varias horas las tareas programadas cuando tiene mucha carga. Por eso el informe muestra la hora real de cada foto.
 
 - `ingesta.py` trae el catálogo completo en una sola llamada a la [API de Socrata](https://api.us.socrata.com/api/catalog/v1?domains=www.datos.gov.co&only=dataset&limit=1) y lo guarda en `datos/fotos/<fecha>.parquet`. Si corre dos veces el mismo día, la segunda foto reemplaza a la primera, así que repetir no daña nada.
+- Si la descarga falla, la corrida lo intenta otras dos veces, con cinco minutos de espera.
 - Si la API entrega menos conjuntos de los que dice tener, la corrida falla en vez de guardar una foto a medias.
 - La foto se sube al repositorio antes de correr dbt. Si una prueba falla, el día no se pierde, y eso importa porque una foto del catálogo no se puede tomar después.
 - dbt reconstruye todos los modelos desde las fotos en cada corrida, así que no hay estado intermedio que se pueda dañar.
@@ -44,6 +45,8 @@ GitHub Actions lo programa para las 6:17 a. m., hora de Colombia, pero GitHub pu
 
 - Pruebas unitarias de la regla de atraso, incluido el día límite, y de la comparación de columnas.
 - `unique` y `not_null` sobre el id del conjunto, y `accepted_values` sobre el estado.
+- Toda frecuencia declarada debe tener su plazo en `seeds/frecuencias.csv`. Si el portal estrena una, la corrida falla hasta que le ponga plazo.
+- La página se genera completa.
 
 ## Decisiones
 
