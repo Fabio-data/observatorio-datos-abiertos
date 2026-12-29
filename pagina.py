@@ -39,12 +39,10 @@ MARCAS = [
 ATAJOS = ["COVID", "IDEAM", "Universidad del Quindío", "Medellín", "Bogotá"]
 COLOR = ["var(--n0)", "var(--n1)", "var(--n2)", "var(--n3)"]
 FAVICON = (
-    "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>"
-    "<rect width='16' height='16' rx='3' fill='%230d1317'/>"
-    "<rect x='3' y='3' width='4.5' height='4.5' rx='1' fill='%23536470'/>"
-    "<rect x='8.5' y='3' width='4.5' height='4.5' rx='1' fill='%23b0742c'/>"
-    "<rect x='3' y='8.5' width='4.5' height='4.5' rx='1' fill='%23f3a640'/>"
-    "<rect x='8.5' y='8.5' width='4.5' height='4.5' rx='1' fill='%23f3a640'/></svg>"
+    "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+    "<rect width='32' height='32' fill='%231e2fd0'/>"
+    "<path fill='%23ffffff' d='M5 21h6v6H5zM13 21h6v6h-6zM21 21h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z'/>"
+    "<path fill='%23ffb02e' d='M20.6 6.2l5.8-1.6 1.6 5.8-5.8 1.6z'/></svg>"
 )
 
 con = duckdb.connect("observatorio.duckdb", read_only=True)
@@ -254,7 +252,7 @@ con.sql(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿Se actualizan los datos abiertos de Colombia?</title>
 <meta name="description" content="{descripcion}">
-<meta name="theme-color" content="#0d1317">
+<meta name="theme-color" content="#1e2fd0">
 <link rel="canonical" href="{SITIO}">
 <link rel="icon" href="{FAVICON}">
 <meta property="og:type" content="website">
@@ -265,17 +263,17 @@ con.sql(
 <meta property="og:image" content="{SITIO}og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Una cuadrícula de miles de cuadros, casi toda en ámbar: cada cuadro es un conjunto de datos.gov.co y el ámbar marca los atrasados.">
+<meta property="og:image:alt" content="Una cuadrícula de miles de cuadros, casi toda en naranja sobre azul: cada cuadro es un conjunto de datos.gov.co y el naranja marca los atrasados.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fuentes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fuentes/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="datos.json" as="fetch" crossorigin>
 <style>{css}</style>
 </head>
-<body>
+<body data-tono="azul">
 <a class="skip" href="#contenido">Saltar al informe</a>
 <header class="wrap top">
-<a class="brand" href="{PORTAFOLIO}">fabio<span>.refinery</span></a>
+<a class="brand" href="{PORTAFOLIO}">Fabio Marulanda</a>
 <nav aria-label="Enlaces del informe">
 <a href="#metodo">Método</a>
 <a href="estado.csv" download>CSV</a>
@@ -284,8 +282,8 @@ con.sql(
 </header>
 <main id="contenido">
 <section class="wrap hero" aria-labelledby="titulo">
+<h1 id="titulo"><span class="ancha">¿Se actualizan</span> los datos abiertos de Colombia?</h1>
 <div class="hero-texto">
-<h1 id="titulo">¿Se actualizan los datos abiertos de Colombia?</h1>
 <p class="respuesta">La mayoría, no. <strong id="cifra">{porcentaje}</strong> de los {num(total)} conjuntos de datos.gov.co lleva más tiempo sin actualizarse del que promete su propia ficha.</p>
 <ul class="leyenda" aria-label="Cómo se reparten los {num(total)} conjuntos">
 <li><i class="m n3"></i><span>Más del triple de su plazo</span><b>{num(n3)}</b></li>
@@ -345,7 +343,7 @@ con.sql(
 </details>
 </section>
 
-<section class="wrap bloque" aria-labelledby="t-consultados">
+<section class="wrap bloque" data-tono="palido" aria-labelledby="t-consultados">
 <div class="cabeza">
 <h2 id="t-consultados">Los más consultados siguen atrasados</h2>
 <p>Los 20 conjuntos atrasados con más visitas en el portal. Quien llega a ellos encuentra datos más viejos de lo que dice su ficha.</p>
@@ -353,7 +351,7 @@ con.sql(
 {tabla("Los 20 conjuntos atrasados con más vistas", [("Conjunto", "c"), ("Promete", "r"), ("Sin cambios", "n"), ("Veces su plazo", "n"), ("Vistas", "n")], [(enlace(i, nom) + f'<span class="ent">{escape(ent or "")}</span>', escape(f), dias(d), f"<b>{veces(d, p)}</b>", num(v)) for i, nom, ent, f, d, p, v in consultados])}
 </section>
 
-<section class="wrap bloque" aria-labelledby="t-cambios">
+<section class="wrap bloque" data-tono="tinta" aria-labelledby="t-cambios">
 <div class="cabeza">
 <h2 id="t-cambios">Columnas que cambiaron</h2>
 <p>Cuando un conjunto agrega o quita columnas, quien lo usa en un análisis se entera tarde. Aquí quedan los cambios de los últimos 30 días.</p>
@@ -361,7 +359,7 @@ con.sql(
 {bloque_cambios}
 </section>
 
-<section class="wrap bloque" id="metodo" aria-labelledby="t-metodo">
+<section class="wrap bloque" id="metodo" data-tono="ambar" aria-labelledby="t-metodo">
 <div class="cabeza"><h2 id="t-metodo">Cómo lo mido</h2></div>
 <div class="metodo">
 <div>
@@ -377,11 +375,11 @@ con.sql(
 </div>
 </section>
 </main>
-<footer class="wrap pie">
+<footer class="wrap pie" data-tono="tinta">
 <p>Los datos salen del catálogo público de <a href="https://www.datos.gov.co">datos.gov.co</a>. Puedes <a href="estado.csv" download>descargar el estado de los {num(total)} conjuntos en CSV</a> o <a href="{REPO}">ver cómo está hecho</a>.</p>
 <p>Lo hizo <a href="{PORTAFOLIO}">Fabio Marulanda</a>.</p>
 </footer>
-<div class="tt" id="tt" aria-hidden="true"><p class="tt-titulo"></p><p class="tt-sub"></p><dl></dl><p class="tt-estado"></p><p class="tt-pista"></p></div>
+<div class="tt" id="tt" data-tono="tinta" aria-hidden="true"><p class="tt-titulo"></p><p class="tt-sub"></p><dl></dl><p class="tt-estado"></p><p class="tt-pista"></p></div>
 <script>{js}</script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 const $ = (s) => document.querySelector(s);
 const fmt = new Intl.NumberFormat("es-CO");
 const fmt1 = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const COLOR = ["#a3b0b9", "#536470", "#b0742c", "#f3a640"];
-const VACIO = "#172027";
+const COLOR = ["#7d8af7", "#ffffff", "#ffcf70", "#ff8f0a"];
+const VACIO = "#2d3ee0";
 const NIVEL = ["Sin plazo en la ficha", "Al día", "Atrasado", "Más del triple de su plazo"];
 const MARGEN = 6;
 const quieto = matchMedia("(prefers-reduced-motion: reduce)");
@@ -117,7 +117,7 @@ async function iniciar() {
     gctx.globalAlpha = 1;
     if (marcado >= 0) {
       const [x, y] = xy(marcado);
-      gctx.strokeStyle = "#eef1e8";
+      gctx.strokeStyle = "#ffffff";
       gctx.lineWidth = 1.5;
       gctx.strokeRect(x - 1.5, y - 1.5, t + 3, t + 3);
     }
@@ -219,7 +219,7 @@ async function iniciar() {
     }
     fctx.globalAlpha = 1;
     if (marcadoF >= 0) {
-      fctx.strokeStyle = "#eef1e8";
+      fctx.strokeStyle = "#ffffff";
       fctx.lineWidth = 1.5;
       fctx.beginPath();
       fctx.arc(px(marcadoF), py(marcadoF), 5, 0, 2 * Math.PI);
